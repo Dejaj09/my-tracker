@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Home ledger</title>
+<meta name="claude:search" content="An ADHD-friendly daily tracker in brown and pink. Check in one card at a time on water, sleep, workouts, nutrition, books, money and chores, then finish the day to save it as a journal entry. Also a habit tracker or daily planner.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8e3e6;--card:#fff8f6;--ink:#3f2720;--mute:#7a5a50;--line:#e3bfc0;--pink:#a83e63;--soft:#f6d1da;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#2a1a16;--card:#3a2621;--ink:#fbe9e7;--mute:#d3b0aa;--line:#62433b;--pink:#f29ab5;--soft:#5b3038;--on:#2a1a16;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#2a1a16;--card:#3a2621;--ink:#fbe9e7;--mute:#d3b0aa;--line:#62433b;--pink:#f29ab5;--soft:#5b3038;--on:#2a1a16;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif}
+main{max-width:600px;margin:auto;padding:20px 14px 48px}
+h1{margin:0;font-size:1.8rem}p{margin:6px 0;color:var(--mute)}
+nav{display:flex;gap:8px;margin:14px 0}nav a{flex:1;text-align:center;padding:12px;border-radius:30px;background:var(--card);color:var(--ink);text-decoration:none}
+nav a[aria-current]{background:var(--ink);color:var(--bg);font-weight:700}
+progress{width:100%;height:16px;accent-color:var(--pink)}
+details,article{background:var(--card);border:2px solid var(--line);border-radius:14px;margin:10px 0;padding:0 14px}
+article{padding:12px 14px;white-space:pre-line}
+details.ok{background:var(--soft)}
+summary{padding:14px 0;cursor:pointer;font-weight:700}summary small{float:right;font-weight:400;color:var(--mute)}
+details>div{padding-bottom:14px}
+input,select,textarea,button{font:inherit;width:100%;min-height:48px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--pink);border-color:var(--pink);color:var(--on);font-weight:700}
+form{display:grid;gap:8px;margin:8px 0}label{display:block;margin:8px 0;font-size:.95rem}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+ul{list-style:none;margin:0;padding:0}li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+li span{flex:1;min-width:0;overflow-wrap:anywhere}li button{width:auto}
+.big{font-size:2rem;font-weight:700}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}[hidden]{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1 id="date">Today</h1>
+<p id="status" role="status">Loading your entries…</p>
+<nav><a href="#today">Today</a><a href="#journal">Journal</a></nav>
+<div id="today">
+<p id="next"></p><progress id="prog" max="7" value="0" aria-label="Today's check-ins"></progress>
+<fieldset id="dayset">
+<details name="c" id="cwater"><summary>Water <small></small></summary><div><div class="big" id="water"></div><form><button type="button" id="plus">Add one glass</button><button type="button" id="minus">Remove one</button></form></div></details>
+<details name="c" id="csleep"><summary>Sleep <small></small></summary><div><label>Hours slept<input data-k="sleep" type="number" min="0" max="24" step="0.25"></label><label>How it felt<select data-k="rest"><option value="">Pick one</option><option>Rested</option><option>Okay</option><option>Tired</option></select></label></div></details>
+<details name="c" id="cworkout"><summary>Workout <small></small></summary><div><label>What you did (or “rest day”)<input data-k="workout"></label><label>Minutes<input data-k="move" type="number" min="0"></label></div></details>
+<details name="c" id="cfood"><summary>Nutrition <small></small></summary><div><label>Breakfast<input data-k="breakfast"></label><label>Lunch<input data-k="lunch"></label><label>Dinner<input data-k="dinner"></label><label>Snacks<input data-k="snacks"></label></div></details>
+<details name="c" id="cbook"><summary>Books <small></small></summary><div><label>Book title<input data-k="book"></label><label>Pages read today<input data-k="pages" type="number" min="0"></label><label>Finished it today?<select data-k="finished"><option value="">Not yet</option><option value="yes">Yes, finished</option></select></label><p id="books"></p></div></details>
+</fieldset>
+<details name="c" id="cmoney"><summary>Money <small></small></summary><div><p id="sum"></p>
+<form id="fMoney"><input name="name" placeholder="What was it?" aria-label="What was it?" required><input name="amt" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required><select name="dir" aria-label="Type"><option value="out">Spending</option><option value="in">Income</option></select><button>Add money entry</button></form><ul id="lMoney"></ul>
+<form id="fBudget"><input name="v" type="number" min="0" step="0.01" placeholder="Monthly budget" aria-label="Monthly budget" required><button>Save budget</button></form></div></details>
+<details name="c" id="cchore"><summary>Chores <small></small></summary><div><ul id="lChore"></ul><form id="fChore"><input name="name" placeholder="New chore" aria-label="New chore" required><input name="every" type="number" min="1" value="7" aria-label="Repeat every how many days" required><p>Number above is how often it repeats, in days.</p><button>Add chore</button></form></div></details>
+<label>A note about today (optional)<textarea data-k="note" id="note" rows="3"></textarea></label>
+<button id="finish">Finish my day</button>
+</div>
+<div id="journal" hidden></div>
+</main>
+<script>
+const $=id=>document.getElementById(id),KEY='home-ledger',Q=s=>[...document.querySelectorAll(s)];
+let items={},col=null,ready=false,queue=Promise.resolve();
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const nice=s=>new Date(s+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+const cash=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fail=()=>$('status').textContent='That change did not save. Check your connection and try again.';
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){fail()}};
+function write(id,v){if(!ready)return false;v?items[id]=v:delete items[id];render();
+ queue=queue.then(()=>col?(v?col.doc(id).set(v):col.doc(id).delete()):keep()).catch(fail);return true}
+const today=()=>items['w-'+day()]||{type:'well',date:day()};
+const patch=p=>write('w-'+day(),{...today(),...p});
+const of=t=>Object.entries(items).filter(([,v])=>v.type===t);
+function row(list,text,actions=[]){const li=document.createElement('li'),s=document.createElement('span');s.textContent=text;li.append(s);
+ for(const [t,f] of actions){const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;li.append(b)}$(list).append(li)}
+function due(c){if(!c.done)return 0;const n=new Date(c.done+'T12:00');n.setDate(n.getDate()+Number(c.every));return Math.round((n-new Date(day()+'T12:00'))/864e5)}
+function lines(w){const meals=['breakfast','lunch','dinner','snacks'].filter(k=>w[k]).map(k=>k+': '+w[k]).join(', ');
+ return [w.water&&'Water: '+w.water+' glasses',w.sleep&&'Sleep: '+w.sleep+' hours'+(w.rest?', '+w.rest.toLowerCase():''),(w.workout||+w.move)&&'Workout: '+[w.workout,w.move&&w.move+' min'].filter(Boolean).join(', '),meals&&'Food: '+meals,(w.book||w.pages)&&'Reading: '+[w.book,w.pages&&w.pages+' pages',w.finished&&'finished'].filter(Boolean).join(', '),w.mood&&'Mood: '+w.mood,...(w.extra||[]),w.note&&'Note: '+w.note].filter(Boolean)}
+const moneyOn=d=>of('money').filter(([,v])=>v.date===d).map(([,v])=>(v.dir==='in'?'Income: ':'Spent: ')+v.name+', '+cash(v.amt));
+const choresOn=d=>of('chore').filter(([,v])=>v.done===d).map(([,v])=>'Chore done: '+v.name);
+function render(){
+ const w=today(),d=day();$('date').textContent=nice(d);
+ Q('[data-k]').forEach(e=>{if(e!==document.activeElement)e.value=w[e.dataset.k]??''});
+ $('water').textContent=(w.water||0)+' of 8 glasses';
+ $('lMoney').textContent=$('lChore').textContent='';
+ const month=of('money').filter(([,v])=>v.date.startsWith(d.slice(0,7)));
+ let inc=0,out=0;month.forEach(([,v])=>v.dir==='in'?inc+=v.amt:out+=v.amt);
+ const b=items.budget?.v;
+ $('sum').textContent='This month: '+cash(inc)+' in, '+cash(out)+' spent.'+(b?' '+cash(Math.abs(b-out))+(out>b?' over':' left in')+' budget.':'');
+ month.sort((a,b)=>b[1].at-a[1].at).forEach(([id,v])=>row('lMoney',v.date.slice(5)+' '+v.name+' '+(v.dir==='in'?'+':'−')+cash(v.amt),[['Delete',()=>write(id)]]));
+ const chores=of('chore').sort((a,b)=>due(a[1])-due(b[1]));
+ chores.forEach(([id,c])=>{const n=due(c);row('lChore',c.name+(c.done===d?' (done today)':n<=0?' (ready now)':' (in '+n+' days)'),[...(c.done===d?[]:[['Done',()=>write(id,{...c,done:d})]]),['Delete',()=>write(id)]])});
+ $('books').textContent='Books finished so far: '+new Set(of('well').filter(([,v])=>v.finished).map(([,v])=>(v.book||v.date).trim().toLowerCase())).size;
+ const checks={water:[w.water>0,(w.water||0)+'/8'],sleep:[!!w.sleep],workout:[!!(w.workout||w.move)],food:[!!(w.breakfast||w.lunch||w.dinner||w.snacks)],book:[!!(w.book||w.pages)],money:[moneyOn(d).length>0],chore:[choresOn(d).length>0]};
+ let n=0,next='';
+ for(const [k,[ok,t]] of Object.entries(checks)){const c=$('c'+k);c.classList.toggle('ok',ok);c.querySelector('small').textContent=ok?'✓ '+(t||'logged'):t||'open';if(ok)n++;else next=next||c.querySelector('summary').firstChild.textContent.trim()}
+ $('prog').value=n;
+ $('next').textContent=w.done?'Day saved to your journal. You can rest now.':n+' of 7 checked in.'+(next?' Next small step: '+next+'.':'');
+ $('dayset').disabled=$('note').disabled=!!w.done;
+ $('finish').textContent=w.done?'Reopen today':'Finish my day';
+ const j=$('journal');j.textContent='';
+ of('well').filter(([,v])=>v.done||v.date<d).sort((a,b)=>b[1].date.localeCompare(a[1].date)).forEach(([,v])=>{const a=document.createElement('article'),h=document.createElement('strong');h.textContent=nice(v.date)+(v.done?'':' (partly logged)');a.append(h,'\n'+(v.entry||lines(v).join('\n')||'A quiet day.'));j.append(a)});
+ if(!j.children.length)j.textContent='Finished days will appear here.';
+}
+Q('[data-k]').forEach(e=>e.onchange=()=>patch({[e.dataset.k]:e.value}));
+$('plus').onclick=()=>patch({water:+(today().water||0)+1});
+$('minus').onclick=()=>patch({water:Math.max(0,(today().water||0)-1)});
+$('finish').onclick=()=>{const w=today(),d=day();if(w.done)return patch({done:false,entry:''});
+ patch({done:true,entry:[...lines(w),...moneyOn(d),...choresOn(d)].join('\n')})};
+function on(f,fn){$(f).onsubmit=e=>{e.preventDefault();if(fn(Object.fromEntries(new FormData(e.target))))e.target.reset()}}
+on('fMoney',x=>write(uid(),{type:'money',name:x.name,amt:+x.amt,dir:x.dir,date:day(),at:Date.now()}));
+on('fBudget',x=>write('budget',{type:'budget',v:+x.v}));
+on('fChore',x=>write(uid(),{type:'chore',name:x.name,every:+x.every,done:''}));
+function route(){const v=location.hash==='#journal'?'journal':'today';for(const i of ['today','journal'])$(i).hidden=i!==v;
+ Q('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',route);route();
+document.addEventListener('visibilitychange',()=>ready&&render());
+function local(){try{items=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}ready=true;$('status').textContent='Saved in this browser only.';render()}
+(async()=>{let db=null,user=null;
+ try{if(window.claude){db=await claude.use('db');user=await claude.use('user')}}catch(e){}
+ if(!db||!user)return local();
+ try{col=db.collection('data/users/'+await user.id());
+  col.onSnapshot(s=>{items=Object.fromEntries(s.docs.map(d=>[d.id,{...d.data()}]));ready=true;$('status').textContent='Saves as you go, privately to your account.';render()},()=>$('status').textContent='Your entries could not load. Reopen the page to try again.')}
+ catch(e){col=null;local()}
+})();
+</script>
+</body>
+</html>
